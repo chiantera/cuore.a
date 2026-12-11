@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Valutazione dei parametri vitali a riposo</title>
+  <!-- Caricamento di Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Inter per la massima leggibilità -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    /* Transizioni fluide per i marcatori sulle barre */
+    .marker-transition {
+      transition: left 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Stile personalizzato per gli slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 9999px;
+      background: #e2e8f0;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: #0f766e;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.22);
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.08);
+      background: #0d9488;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: #0f766e;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.22);
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    /* Rimozione frecce predefinite sui campi numerici per un aspetto più pulito */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 0.6;
+    }
+
+    /* Animazione leggera per il cambio di scheda */
+    .fade-in {
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen">
+  <!-- Contenitore principale -->
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- Intestazione -->
+    <header class="mb-6 sm:mb-8">
+      <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-teal-50 text-teal-700 border border-teal-200 mb-2">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+        </svg>
+        Linee guida europee ESH / ISS ed ESC 2024
+      </span>
+      <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+        Valutazione dei parametri vitali a riposo
+      </h1>
+      <p class="text-sm sm:text-base text-slate-600 mt-1 max-w-3xl">
+        Inserisci età, sesso e valori rilevati a riposo per confrontare pressione arteriosa e frequenza cardiaca con le soglie cliniche europee per adulti.
+      </p>
+    </header>
+
+    <!-- Griglia principale -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- Colonna controlli (Profilo + Parametri vitali) -->
+      <aside class="lg:col-span-4 space-y-6">
+
+        <!-- Card profilo utente -->
+        <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+          <h2 class="text-base font-semibold text-slate-900 mb-4 flex items-center gap-2">
+            <svg class="w-4 h-4 text-teal-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+            </svg>
+            Profilo utente
+          </h2>
+
+          <!-- Età -->
+          <div class="mb-5">
+            <div class="flex items-center justify-between mb-2">
+              <label for="age-input" class="text-sm font-medium text-slate-700">Età</label>
+              <div class="flex items-center gap-1.5">
+                <input
+                  id="age-input"
+                  type="number"
+                  min="18"
+                  max="95"
+                  value="35"
+                  aria-label="Età in anni"
+                  class="w-16 px-2.5 py-1 text-right text-sm font-semibold text-slate-900 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+                />
+                <span class="text-xs font-medium text-slate-500">anni</span>
+              </div>
+            </div>
+            <input
+              id="age-slider"
+              type="range"
+              min="18"
+              max="95"
+              value="35"
+              aria-label="Selettore età"
+              class="w-full"
+            />
+            <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+              <span>18</span>
+              <span>40</span>
+              <span>65</span>
+              <span>80</span>
+              <span>95</span>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-2 leading-relaxed">
+              Strumento dedicato agli adulti (18–95 anni). In età pediatrica si utilizzano tabelle percentili specifiche.
+            </p>
+          </div>
+
+          <!-- Sesso / genere -->
+          <div>
+            <span class="block text-sm font-medium text-slate-700 mb-2">Sesso o genere</span>
+            <div class="grid grid-cols-3 gap-1.5 p-1 bg-slate-100 rounded-xl" role="radiogroup" aria-label="Sesso o genere">
+              <button
+                type="button"
+                data-sex="donna"
+                class="sex-btn px-2 py-2 rounded-lg text-xs font-medium transition text-center leading-tight"
+              >
+                Donna
+              </button>
+              <button
+                type="button"
+                data-sex="uomo"
+                class="sex-btn px-2 py-2 rounded-lg text-xs font-medium transition text-center leading-tight"
+              >
+                Uomo
+              </button>
+              <button
+                type="button"
+                data-sex="non_specificato"
+                class="sex-btn px-1.5 py-2 rounded-lg text-[11px] font-medium transition text-center leading-tight"
+              >
+                Altro / Non specificato
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Card parametri vitali -->
+        <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+          <h2 class="text-base font-semibold text-slate-900 mb-4 flex items-center gap-2">
+            <svg class="w-4 h-4 text-teal-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+            Parametri vitali a riposo
+          </h2>
+
+          <div class="space-y-5">
+            <!-- Sistolica -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5 gap-2">
+                <label for="sys-input" class="text-sm font-medium text-slate-700">Sistolica (massima)</label>
+                <div class="flex items-center gap-1.5">
+                  <input
+                    id="sys-input"
+                    type="number"
+                    min="70"
+                    max="200"
+                    value="118"
+                    aria-label="Pressione sistolica in mmHg"
+                    class="w-16 px-2 py-1 text-right text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+                  />
+                  <span class="text-xs font-medium text-slate-500">mmHg</span>
+                </div>
+              </div>
+              <input id="sys-slider" type="range" min="70" max="200" value="118" aria-label="Selettore pressione sistolica" class="w-full" />
+              <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                <span>70</span>
+                <span>120</span>
+                <span>140</span>
+                <span>200</span>
+              </div>
+            </div>
+
+            <!-- Diastolica -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5 gap-2">
+                <label for="dia-input" class="text-sm font-medium text-slate-700">Diastolica (minima)</label>
+                <div class="flex items-center gap-1.5">
+                  <input
+                    id="dia-input"
+                    type="number"
+                    min="40"
+                    max="130"
+                    value="76"
+                    aria-label="Pressione diastolica in mmHg"
+                    class="w-16 px-2 py-1 text-right text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+                  />
+                  <span class="text-xs font-medium text-slate-500">mmHg</span>
+                </div>
+              </div>
+              <input id="dia-slider" type="range" min="40" max="130" value="76" aria-label="Selettore pressione diastolica" class="w-full" />
+              <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                <span>40</span>
+                <span>70</span>
+                <span>90</span>
+                <span>130</span>
+              </div>
+            </div>
+
+            <!-- Frequenza cardiaca -->
+            <div class="pt-3 border-t border-slate-100">
+              <div class="flex items-center justify-between mb-1.5 gap-2">
+                <label for="hr-input" class="text-sm font-medium text-slate-700">Frequenza cardiaca</label>
+                <div class="flex items-center gap-1.5">
+                  <input
+                    id="hr-input"
+                    type="number"
+                    min="35"
+                    max="140"
+                    value="70"
+                    aria-label="Frequenza cardiaca a riposo in BPM"
+                    class="w-16 px-2 py-1 text-right text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+                  />
+                  <span class="text-xs font-medium text-slate-500">BPM</span>
+                </div>
+              </div>
+              <input id="hr-slider" type="range" min="35" max="140" value="70" aria-label="Selettore frequenza cardiaca" class="w-full" />
+              <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                <span>35</span>
+                <span>60</span>
+                <span>100</span>
+                <span>140</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Consigli per una misurazione corretta (visibile su desktop nella colonna laterale, o in basso su mobile) -->
+        <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+          <h2 class="text-sm font-semibold text-slate-900 mb-3 flex items-center gap-2">
+            <svg class="w-4 h-4 text-teal-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            Consigli per una misurazione corretta
+          </h2>
+          <ul class="space-y-2 text-xs text-slate-600 leading-relaxed">
+            <li class="flex items-start gap-2">
+              <span class="w-1.5 h-1.5 rounded-full bg-teal-500 mt-1.5 shrink-0"></span>
+              <span>Siediti in silenzio per almeno 5 minuti prima della misurazione, con schiena appoggiata e piedi ben poggiati a terra.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="w-1.5 h-1.5 rounded-full bg-teal-500 mt-1.5 shrink-0"></span>
+              <span>Appoggia il braccio con il bracciale all'altezza del cuore, senza indumenti stretti.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="w-1.5 h-1.5 rounded-full bg-teal-500 mt-1.5 shrink-0"></span>
+              <span>Evita caffeina, fumo o sforzi fisici nei 30 minuti precedenti e ripeti 2–3 misurazioni a distanza di 1 minuto.</span>
+            </li>
+          </ul>
+        </section>
+      </aside>
+
+      <!-- Colonna principale (Grafici, riepilogo e contesto) -->
+      <main class="lg:col-span-8 space-y-6">
+
+        <!-- Commutatore vista principale -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-1.5 flex gap-1.5" role="tablist" aria-label="Vista parametri">
+          <button
+            id="tab-bp"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            class="flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+            Pressione arteriosa
+          </button>
+          <button
+            id="tab-hr"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            class="flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+            </svg>
+            Frequenza cardiaca a riposo
+          </button>
+        </div>
+
+        <!-- VISTA 1: PRESSIONE ARTERIOSA -->
+        <section id="view-bp" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6 fade-in">
+
+          <!-- Intestazione vista + selettore linee guida -->
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-5 border-b border-slate-100">
+            <div>
+              <h2 class="text-lg font-semibold text-slate-900">Classificazione della pressione arteriosa</h2>
+              <p id="guideline-subtitle" class="text-xs text-slate-500 mt-0.5">
+                Criteri tradizionali europei ESH / Istituto Superiore di Sanità (ISS)
+              </p>
+            </div>
+            <!-- Commutatore linee guida -->
+            <div class="inline-flex p-1 bg-slate-100 rounded-xl self-start sm:self-auto" role="group" aria-label="Linee guida">
+              <button
+                type="button"
+                data-guideline="esh"
+                class="guideline-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition"
+              >
+                Linee guida ESH / ISS
+              </button>
+              <button
+                type="button"
+                data-guideline="esc2024"
+                class="guideline-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition"
+              >
+                Linee guida ESC 2024
+              </button>
+            </div>
+          </div>
+
+          <!-- Riepilogo classificazione + Pressione differenziale -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 my-5">
+            <div class="sm:col-span-2 rounded-xl border p-4 transition-colors" id="bp-summary-card">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                <span class="text-xs font-medium text-slate-500">Valutazione complessiva</span>
+                <span id="bp-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold transition-colors">
+                  Ottimale
+                </span>
+              </div>
+              <div class="flex items-baseline gap-2 mb-1.5">
+                <span id="bp-reading-big" class="text-2xl sm:text-3xl font-bold text-slate-900">118/76</span>
+                <span class="text-sm font-medium text-slate-500">mmHg</span>
+              </div>
+              <p id="bp-explanation" class="text-xs sm:text-sm text-slate-600 leading-relaxed"></p>
+            </div>
+
+            <!-- Pressione differenziale -->
+            <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-4 flex flex-col justify-between">
+              <div>
+                <span class="text-xs font-medium text-slate-500">Pressione differenziale</span>
+                <div class="flex items-baseline gap-1.5 mt-1.5">
+                  <span id="pulse-pressure-val" class="text-2xl font-bold text-slate-900">42</span>
+                  <span class="text-xs font-medium text-slate-500">mmHg</span>
+                </div>
+              </div>
+              <p id="pulse-pressure-note" class="text-xs text-slate-600 mt-2 leading-relaxed"></p>
+            </div>
+          </div>
+
+          <!-- Barre segmentate Sistolica e Diastolica -->
+          <div class="space-y-8 mt-6">
+            <!-- Barra sistolica -->
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-sm font-semibold text-slate-800">Pressione sistolica (massima)</span>
+                <span id="sys-band-label" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700"></span>
+              </div>
+              <div class="relative pt-8 pb-6">
+                <!-- Marcatore valore utente -->
+                <div id="sys-marker" class="marker-transition absolute top-0 -translate-x-1/2 z-20 flex flex-col items-center pointer-events-none">
+                  <span id="sys-marker-text" class="px-2 py-0.5 rounded-md bg-slate-900 text-white text-xs font-bold shadow-sm whitespace-nowrap">118 mmHg</span>
+                  <div class="w-0 h-0 border-l-[5px] border-l-transparent border-r-[5px] border-r-transparent border-t-[6px] border-t-slate-900"></div>
+                </div>
+                <!-- Barra segmentata -->
+                <div id="sys-bar" class="h-8 w-full rounded-xl overflow-hidden flex shadow-inner border border-slate-200/60"></div>
+                <!-- Linea verticale marcatore -->
+                <div id="sys-marker-line" class="marker-transition absolute top-7 h-9 w-0.5 bg-slate-900 z-10 -translate-x-1/2 pointer-events-none"></div>
+                <!-- Etichette asse -->
+                <div id="sys-axis" class="relative h-4 mt-1.5 text-[11px] text-slate-500"></div>
+              </div>
+            </div>
+
+            <!-- Barra diastolica -->
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-sm font-semibold text-slate-800">Pressione diastolica (minima)</span>
+                <span id="dia-band-label" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700"></span>
+              </div>
+              <div class="relative pt-8 pb-6">
+                <!-- Marcatore valore utente -->
+                <div id="dia-marker" class="marker-transition absolute top-0 -translate-x-1/2 z-20 flex flex-col items-center pointer-events-none">
+                  <span id="dia-marker-text" class="px-2 py-0.5 rounded-md bg-slate-900 text-white text-xs font-bold shadow-sm whitespace-nowrap">76 mmHg</span>
+                  <div class="w-0 h-0 border-l-[5px] border-l-transparent border-r-[5px] border-r-transparent border-t-[6px] border-t-slate-900"></div>
+                </div>
+                <!-- Barra segmentata -->
+                <div id="dia-bar" class="h-8 w-full rounded-xl overflow-hidden flex shadow-inner border border-slate-200/60"></div>
+                <!-- Linea verticale marcatore -->
+                <div id="dia-marker-line" class="marker-transition absolute top-7 h-9 w-0.5 bg-slate-900 z-10 -translate-x-1/2 pointer-events-none"></div>
+                <!-- Etichette asse -->
+                <div id="dia-axis" class="relative h-4 mt-1.5 text-[11px] text-slate-500"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Box dettaglio fascia interattivo -->
+          <div class="mt-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-600 flex items-start gap-2.5">
+            <svg class="w-4 h-4 text-teal-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <div id="bp-tooltip-content">
+              Passa il cursore o tocca una fascia colorata per visualizzare le soglie esatte e il significato clinico.
+            </div>
+          </div>
+        </section>
+
+        <!-- VISTA 2: FREQUENZA CARDIACA A RIPOSO -->
+        <section id="view-hr" class="hidden bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6 fade-in">
+          <div class="pb-5 border-b border-slate-100">
+            <h2 class="text-lg font-semibold text-slate-900">Frequenza cardiaca a riposo negli adulti</h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Intervallo clinico standard per adulti a riposo: 60–100 BPM
+            </p>
+          </div>
+
+          <!-- Riepilogo frequenza cardiaca -->
+          <div class="rounded-xl border p-4 my-5 transition-colors" id="hr-summary-card">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+              <span class="text-xs font-medium text-slate-500">Valutazione della frequenza a riposo</span>
+              <span id="hr-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold transition-colors">
+                Nella norma
+              </span>
+            </div>
+            <div class="flex items-baseline gap-2 mb-1.5">
+              <span id="hr-reading-big" class="text-2xl sm:text-3xl font-bold text-slate-900">70</span>
+              <span class="text-sm font-medium text-slate-500">BPM</span>
+            </div>
+            <p id="hr-explanation" class="text-xs sm:text-sm text-slate-600 leading-relaxed"></p>
+          </div>
+
+          <!-- Barra segmentata frequenza cardiaca (35–140 BPM) -->
+          <div class="mt-6">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-sm font-semibold text-slate-800">Scala frequenza cardiaca (35–140 BPM)</span>
+              <span id="hr-avg-label" class="text-xs font-medium text-slate-500"></span>
+            </div>
+
+            <div class="relative pt-9 pb-10">
+              <!-- Marcatore utente -->
+              <div id="hr-marker" class="marker-transition absolute top-0 -translate-x-1/2 z-20 flex flex-col items-center pointer-events-none">
+                <span id="hr-marker-text" class="px-2 py-0.5 rounded-md bg-slate-900 text-white text-xs font-bold shadow-sm whitespace-nowrap">70 BPM</span>
+                <div class="w-0 h-0 border-l-[5px] border-l-transparent border-r-[5px] border-r-transparent border-t-[6px] border-t-slate-900"></div>
+              </div>
+
+              <!-- Barra -->
+              <div id="hr-bar" class="h-9 w-full rounded-xl overflow-hidden flex shadow-inner border border-slate-200/60"></div>
+
+              <!-- Linea marcatore utente -->
+              <div id="hr-marker-line" class="marker-transition absolute top-8 h-10 w-0.5 bg-slate-900 z-10 -translate-x-1/2 pointer-events-none"></div>
+
+              <!-- Marcatore media fisiologica -->
+              <div id="hr-avg-marker" class="marker-transition absolute top-8 z-10 -translate-x-1/2 flex flex-col items-center pointer-events-none">
+                <div class="h-10 w-0.5 border-l-2 border-dashed border-teal-700/80"></div>
+                <span id="hr-avg-pill" class="mt-1 px-2 py-0.5 rounded-md bg-teal-50 border border-teal-200 text-[11px] font-medium text-teal-800 whitespace-nowrap">
+                  Media adulta: ~72 BPM
+                </span>
+              </div>
+
+              <!-- Asse -->
+              <div id="hr-axis" class="relative h-4 mt-1.5 text-[11px] text-slate-500"></div>
+            </div>
+          </div>
+
+          <!-- Nota sulla media fisiologica -->
+          <div class="mt-4 p-3.5 rounded-xl bg-teal-50/60 border border-teal-100 text-xs text-slate-700 leading-relaxed">
+            <strong class="font-semibold text-teal-900">Riferimento fisiologico:</strong>
+            la linea tratteggiata (<span id="hr-avg-inline">~72 BPM</span>) rappresenta la media tipica osservata nella popolazione adulta. L'intervallo clinico normale a riposo resta <strong>60–100 BPM</strong> per tutti gli adulti.
+          </div>
+
+          <!-- Box dettaglio fascia frequenza -->
+          <div class="mt-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-600 flex items-start gap-2.5">
+            <svg class="w-4 h-4 text-teal-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <div id="hr-tooltip-content">
+              Passa il cursore o tocca una fascia colorata per visualizzare le soglie esatte e il significato clinico.
+            </div>
+          </div>
+        </section>
+
+        <!-- Box contesto dinamico per età, sesso e valori -->
+        <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h2 class="text-base sm:text-lg font-semibold text-slate-900 flex items-center gap-2">
+              <svg class="w-5 h-5 text-teal-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              Contesto personalizzato
+            </h2>
+            <span id="context-profile-pill" class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">
+              35 anni · Altro / Non specificato
+            </span>
+          </div>
+
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4">
+            Le soglie diagnostiche europee per gli adulti sono le stesse indipendentemente da età e sesso, ma la normale variabilità fisiologica aiuta a interpretare meglio i propri valori nel tempo.
+          </p>
+
+          <div id="context-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <!-- Popolato dinamicamente via JS -->
+          </div>
+        </section>
+
+        <!-- Segnali di allarme e avvertenza medica -->
+        <section class="bg-amber-50/70 rounded-2xl border border-amber-200/80 p-5">
+          <h2 class="text-sm font-semibold text-amber-950 mb-2 flex items-center gap-2">
+            <svg class="w-4 h-4 text-amber-700 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+            Quando consultare tempestivamente un medico
+          </h2>
+          <p class="text-xs text-amber-900/90 leading-relaxed mb-2.5">
+            Indipendentemente dai numeri rilevati, rivolgiti prontamente a un medico o ai servizi di emergenza se compaiono sintomi come:
+          </p>
+          <div class="flex flex-wrap gap-2 mb-3">
+            <span class="px-2.5 py-1 rounded-lg bg-white/80 border border-amber-200 text-xs font-medium text-amber-950">Vertigini persistenti</span>
+            <span class="px-2.5 py-1 rounded-lg bg-white/80 border border-amber-200 text-xs font-medium text-amber-950">Svenimento o mancamento</span>
+            <span class="px-2.5 py-1 rounded-lg bg-white/80 border border-amber-200 text-xs font-medium text-amber-950">Dolore o peso toracico</span>
+            <span class="px-2.5 py-1 rounded-lg bg-white/80 border border-amber-200 text-xs font-medium text-amber-950">Mancanza di respiro</span>
+            <span class="px-2.5 py-1 rounded-lg bg-white/80 border border-amber-200 text-xs font-medium text-amber-950">Palpitazioni o battito irregolare</span>
+          </div>
+          <p class="text-[11px] text-amber-900/80 leading-relaxed pt-2 border-t border-amber-200/70">
+            <strong>Nota informativa:</strong> questo strumento ha finalità esclusivamente educative e informative e non sostituisce la valutazione, la diagnosi o la terapia prescritta dal medico.
+          </p>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURAZIONE DATI CLINICI (Linee guida europee ESH / ISS ed ESC 2024)
+    // =========================================================================
+    const CLINICAL_DATA = {
+      esh: {
+        name: 'Linee guida ESH / ISS',
+        subtitle: 'Criteri tradizionali europei ESH / Istituto Superiore di Sanità (ISS)',
+        systolic: {
+          min: 60,
+          max: 200,
+          ticks: [60, 90, 120, 130, 140, 200],
+          bands: [
+            { id: 'hypo', label: 'Ipotensione', min: 60, max: 89, color: 'bg-sky-400', textColor: 'text-sky-950', badge: 'bg-sky-100 text-sky-800', card: 'bg-sky-50/50 border-sky-200', severity: 0, desc: 'Pressione sistolica inferiore a 90 mmHg. Può essere costituzionale in persone sane, ma va valutata se accompagnata da capogiri, debolezza o svenimenti.' },
+            { id: 'opt', label: 'Ottimale', min: 90, max: 119, color: 'bg-emerald-500', textColor: 'text-white', badge: 'bg-emerald-100 text-emerald-800', card: 'bg-emerald-50/50 border-emerald-200', severity: 1, desc: 'Intervallo ottimale (90–119 mmHg), associato al minor rischio cardiovascolare negli adulti.' },
+            { id: 'norm', label: 'Normale', min: 120, max: 129, color: 'bg-teal-400', textColor: 'text-teal-950', badge: 'bg-teal-100 text-teal-800', card: 'bg-teal-50/50 border-teal-200', severity: 2, desc: 'Valore normale (120–129 mmHg). Consigliato mantenere uno stile di vita sano e controlli periodici.' },
+            { id: 'high_norm', label: 'Normale-alta', min: 130, max: 139, color: 'bg-amber-400', textColor: 'text-amber-950', badge: 'bg-amber-100 text-amber-800', card: 'bg-amber-50/50 border-amber-200', severity: 3, desc: 'Fascia normale-alta (130–139 mmHg). Suggerisce di monitorare la pressione nel tempo e curare alimentazione e attività fisica.' },
+            { id: 'htn', label: 'Ipertensione', min: 140, max: 200, color: 'bg-rose-500', textColor: 'text-white', badge: 'bg-rose-100 text-rose-800', card: 'bg-rose-50/50 border-rose-200', severity: 4, desc: 'Valore in fascia ipertensiva (≥ 140 mmHg). Se confermato in più misurazioni a riposo, richiede valutazione medica.' }
+          ]
+        },
+        diastolic: {
+          min: 40,
+          max: 130,
+          ticks: [40, 60, 80, 85, 90, 130],
+          bands: [
+            { id: 'hypo', label: 'Ipotensione', min: 40, max: 59, color: 'bg-sky-400', textColor: 'text-sky-950', badge: 'bg-sky-100 text-sky-800', card: 'bg-sky-50/50 border-sky-200', severity: 0, desc: 'Pressione diastolica inferiore a 60 mmHg. Da valutare soprattutto se associata a sintomi o a terapia antipertensiva.' },
+            { id: 'opt', label: 'Ottimale', min: 60, max: 79, color: 'bg-emerald-500', textColor: 'text-white', badge: 'bg-emerald-100 text-emerald-800', card: 'bg-emerald-50/50 border-emerald-200', severity: 1, desc: 'Intervallo ottimale (60–79 mmHg) secondo i criteri tradizionali europei.' },
+            { id: 'norm', label: 'Normale', min: 80, max: 84, color: 'bg-teal-400', textColor: 'text-teal-950', badge: 'bg-teal-100 text-teal-800', card: 'bg-teal-50/50 border-teal-200', severity: 2, desc: 'Valore normale (80–84 mmHg).' },
+            { id: 'high_norm', label: 'Normale-alta', min: 85, max: 89, color: 'bg-amber-400', textColor: 'text-amber-950', badge: 'bg-amber-100 text-amber-800', card: 'bg-amber-50/50 border-amber-200', severity: 3, desc: 'Fascia normale-alta (85–89 mmHg). Utile tenere un diario pressorio e parlarne con il medico.' },
+            { id: 'htn', label: 'Ipertensione', min: 90, max: 130, color: 'bg-rose-500', textColor: 'text-white', badge: 'bg-rose-100 text-rose-800', card: 'bg-rose-50/50 border-rose-200', severity: 4, desc: 'Valore in fascia ipertensiva (≥ 90 mmHg). Se persistente, richiede inquadramento medico.' }
+          ]
+        }
+      },
+      esc2024: {
+        name: 'Linee guida ESC 2024',
+        subtitle: 'Classificazione semplificata ESC 2024 per misurazioni ambulatoriali',
+        systolic: {
+          min: 60,
+          max: 200,
+          ticks: [60, 90, 120, 140, 200],
+          bands: [
+            { id: 'hypo', label: 'Ipotensione', min: 60, max: 89, color: 'bg-sky-400', textColor: 'text-sky-950', badge: 'bg-sky-100 text-sky-800', card: 'bg-sky-50/50 border-sky-200', severity: 0, desc: 'Pressione sistolica inferiore a 90 mmHg. Valutare in base ai sintomi e ai propri valori abituali.' },
+            { id: 'non_elev', label: 'Non elevata', min: 90, max: 119, color: 'bg-emerald-500', textColor: 'text-white', badge: 'bg-emerald-100 text-emerald-800', card: 'bg-emerald-50/50 border-emerald-200', severity: 1, desc: 'Pressione sistolica non elevata (90–119 mmHg), fascia di riferimento desiderabile.' },
+            { id: 'elev', label: 'Elevata', min: 120, max: 139, color: 'bg-amber-400', textColor: 'text-amber-950', badge: 'bg-amber-100 text-amber-800', card: 'bg-amber-50/50 border-amber-200', severity: 3, desc: 'Pressione elevata (120–139 mmHg). Nelle linee guida ESC 2024 invita a valutare il rischio cardiovascolare globale.' },
+            { id: 'htn', label: 'Ipertensione', min: 140, max: 200, color: 'bg-rose-500', textColor: 'text-white', badge: 'bg-rose-100 text-rose-800', card: 'bg-rose-50/50 border-rose-200', severity: 4, desc: 'Ipertensione (≥ 140 mmHg). Se confermata in più misurazioni, richiede valutazione clinica.' }
+          ]
+        },
+        diastolic: {
+          min: 40,
+          max: 130,
+          ticks: [40, 60, 70, 90, 130],
+          bands: [
+            { id: 'hypo', label: 'Ipotensione', min: 40, max: 59, color: 'bg-sky-400', textColor: 'text-sky-950', badge: 'bg-sky-100 text-sky-800', card: 'bg-sky-50/50 border-sky-200', severity: 0, desc: 'Pressione diastolica inferiore a 60 mmHg.' },
+            { id: 'non_elev', label: 'Non elevata', min: 60, max: 69, color: 'bg-emerald-500', textColor: 'text-white', badge: 'bg-emerald-100 text-emerald-800', card: 'bg-emerald-50/50 border-emerald-200', severity: 1, desc: 'Pressione diastolica non elevata (60–69 mmHg) secondo la soglia più restrittiva ESC 2024.' },
+            { id: 'elev', label: 'Elevata', min: 70, max: 89, color: 'bg-amber-400', textColor: 'text-amber-950', badge: 'bg-amber-100 text-amber-800', card: 'bg-amber-50/50 border-amber-200', severity: 3, desc: 'Fascia elevata ESC 2024 (70–89 mmHg). Un valore isolato intorno a 70–79 mmHg con sistolica bassa non è di per sé un segnale di allarme.' },
+            { id: 'htn', label: 'Ipertensione', min: 90, max: 130, color: 'bg-rose-500', textColor: 'text-white', badge: 'bg-rose-100 text-rose-800', card: 'bg-rose-50/50 border-rose-200', severity: 4, desc: 'Ipertensione diastolica (≥ 90 mmHg). Se confermata, richiede valutazione medica.' }
+          ]
+        }
+      },
+      hr: {
+        min: 35,
+        max: 140,
+        ticks: [35, 60, 100, 140],
+        bands: [
+          { id: 'low', label: 'Bradicardia', min: 35, max: 59, color: 'bg-sky-400', textColor: 'text-sky-950', badge: 'bg-sky-100 text-sky-800', card: 'bg-sky-50/50 border-sky-200', desc: 'Frequenza inferiore a 60 BPM. Può essere del tutto fisiologica in chi pratica sport di resistenza, ma va valutata se causa stanchezza, capogiri o svenimenti.' },
+          { id: 'normal', label: 'Nella norma', min: 60, max: 100, color: 'bg-emerald-500', textColor: 'text-white', badge: 'bg-emerald-100 text-emerald-800', card: 'bg-emerald-50/50 border-emerald-200', desc: 'Intervallo fisiologico normale per gli adulti a riposo (60–100 BPM).' },
+          { id: 'high', label: 'Tachicardia', min: 101, max: 140, color: 'bg-rose-500', textColor: 'text-white', badge: 'bg-rose-100 text-rose-800', card: 'bg-rose-50/50 border-rose-200', desc: 'Frequenza superiore a 100 BPM a riposo. Può dipendere da stress, caffeina, febbre, disidratazione o condizioni cardiache: se persistente, consultare il medico.' }
+        ],
+        avgBySex: {
+          donna: { value: 74, label: '~74 BPM (media tipica nelle donne)' },
+          uomo: { value: 70, label: '~70 BPM (media tipica negli uomini)' },
+          non_specificato: { value: 72, label: '~72 BPM (media tipica adulta)' }
+        }
+      }
+    };
+
+    // =========================================================================
+    // STATO APPLICAZIONE (Valori neutri standard per qualsiasi adulto)
+    // =========================================================================
+    const state = {
+      age: 35,
+      sex: 'non_specificato', // 'donna' | 'uomo' | 'non_specificato'
+      view: 'bp',             // 'bp' | 'hr'
+      guideline: 'esh',       // 'esh' | 'esc2024'
+      sys: 118,
+      dia: 76,
+      hr: 70
+    };
+
+    // =========================================================================
+    // RIFERIMENTI DOM
+    // =========================================================================
+    const el = {
+      ageSlider: document.getElementById('age-slider'),
+      ageInput: document.getElementById('age-input'),
+      sexBtns: document.querySelectorAll('.sex-btn'),
+      sysSlider: document.getElementById('sys-slider'),
+      sysInput: document.getElementById('sys-input'),
+      diaSlider: document.getElementById('dia-slider'),
+      diaInput: document.getElementById('dia-input'),
+      hrSlider: document.getElementById('hr-slider'),
+      hrInput: document.getElementById('hr-input'),
+      tabBp: document.getElementById('tab-bp'),
+      tabHr: document.getElementById('tab-hr'),
+      viewBp: document.getElementById('view-bp'),
+      viewHr: document.getElementById('view-hr'),
+      guidelineBtns: document.querySelectorAll('.guideline-btn'),
+      guidelineSubtitle: document.getElementById('guideline-subtitle'),
+      bpSummaryCard: document.getElementById('bp-summary-card'),
+      bpBadge: document.getElementById('bp-badge'),
+      bpReadingBig: document.getElementById('bp-reading-big'),
+      bpExplanation: document.getElementById('bp-explanation'),
+      pulsePressureVal: document.getElementById('pulse-pressure-val'),
+      pulsePressureNote: document.getElementById('pulse-pressure-note'),
+      sysBandLabel: document.getElementById('sys-band-label'),
+      diaBandLabel: document.getElementById('dia-band-label'),
+      sysBar: document.getElementById('sys-bar'),
+      diaBar: document.getElementById('dia-bar'),
+      sysAxis: document.getElementById('sys-axis'),
+      diaAxis: document.getElementById('dia-axis'),
+      sysMarker: document.getElementById('sys-marker'),
+      sysMarkerLine: document.getElementById('sys-marker-line'),
+      sysMarkerText: document.getElementById('sys-marker-text'),
+      diaMarker: document.getElementById('dia-marker'),
+      diaMarkerLine: document.getElementById('dia-marker-line'),
+      diaMarkerText: document.getElementById('dia-marker-text'),
+      bpTooltipContent: document.getElementById('bp-tooltip-content'),
+      hrSummaryCard: document.getElementById('hr-summary-card'),
+      hrBadge: document.getElementById('hr-badge'),
+      hrReadingBig: document.getElementById('hr-reading-big'),
+      hrExplanation: document.getElementById('hr-explanation'),
+      hrBar: document.getElementById('hr-bar'),
+      hrAxis: document.getElementById('hr-axis'),
+      hrMarker: document.getElementById('hr-marker'),
+      hrMarkerLine: document.getElementById('hr-marker-line'),
+      hrMarkerText: document.getElementById('hr-marker-text'),
+      hrAvgMarker: document.getElementById('hr-avg-marker'),
+      hrAvgPill: document.getElementById('hr-avg-pill'),
+      hrAvgLabel: document.getElementById('hr-avg-label'),
+      hrAvgInline: document.getElementById('hr-avg-inline'),
+      hrTooltipContent: document.getElementById('hr-tooltip-content'),
+      contextProfilePill: document.getElementById('context-profile-pill'),
+      contextCards: document.getElementById('context-cards')
+    };
+
+    // =========================================================================
+    // FUNZIONI DI UTILITÀ
+    // =========================================================================
+    function clamp(val, min, max) {
+      return Math.max(min, Math.min(max, val));
+    }
+
+    function toPercent(val, min, max) {
+      return ((clamp(val, min, max) - min) / (max - min)) * 100;
+    }
+
+    function findBand(val, bands) {
+      for (const b of bands) {
+        if (val >= b.min && val <= b.max) return b;
+      }
+      return val < bands[0].min ? bands[0] : bands[bands.length - 1];
+    }
+
+    function sexDisplayName(sex) {
+      if (sex === 'donna') return 'Donna';
+      if (sex === 'uomo') return 'Uomo';
+      return 'Altro / Non specificato';
+    }
+
+    // =========================================================================
+    // RENDERING BARRE SEGMENTATE INTERATTIVE
+    // =========================================================================
+    function renderSegmentedBar(container, axisContainer, config, unit, tooltipTarget) {
+      container.innerHTML = '';
+      axisContainer.innerHTML = '';
+
+      const totalRange = config.max - config.min;
+
+      config.bands.forEach((band, index) => {
+        const bandStart = index === 0 ? config.min : band.min;
+        const bandEnd = index === config.bands.length - 1 ? config.max : config.bands[index + 1].min;
+        const widthPct = ((bandEnd - bandStart) / totalRange) * 100;
+
+        const seg = document.createElement('button');
+        seg.type = 'button';
+        seg.style.width = `${widthPct}%`;
+        seg.className = `${band.color} ${band.textColor} h-full flex items-center justify-center text-[11px] font-semibold px-1 truncate border-r border-white/30 last:border-r-0 hover:brightness-95 focus:outline-none transition cursor-pointer`;
+        seg.title = `${band.label} (${band.min}–${band.max} ${unit})`;
+        seg.innerHTML = `<span class="hidden sm:inline truncate">${band.label}</span>`;
+
+        const showInfo = () => {
+          tooltipTarget.innerHTML = `
+            <strong class="font-semibold text-slate-900">${band.label} (${band.min}–${band.max} ${unit}):</strong>
+            ${band.desc}
+          `;
+        };
+
+        seg.addEventListener('mouseenter', showInfo);
+        seg.addEventListener('click', showInfo);
+        seg.addEventListener('focus', showInfo);
+
+        container.appendChild(seg);
+      });
+
+      config.ticks.forEach((tick) => {
+        const pct = toPercent(tick, config.min, config.max);
+        const span = document.createElement('span');
+        span.textContent = tick;
+        span.className = 'absolute top-0 -translate-x-1/2 font-medium';
+        if (pct <= 2) span.className = 'absolute top-0 left-0 font-medium';
+        else if (pct >= 98) span.className = 'absolute top-0 right-0 font-medium';
+        else span.style.left = `${pct}%`;
+        axisContainer.appendChild(span);
+      });
+    }
+
+    // =========================================================================
+    // LOGICA VALUTAZIONE PRESSIONE ARTERIOSA
+    // =========================================================================
+    function updateBloodPressureView() {
+      const g = CLINICAL_DATA[state.guideline];
+      el.guidelineSubtitle.textContent = g.subtitle;
+
+      renderSegmentedBar(el.sysBar, el.sysAxis, g.systolic, 'mmHg', el.bpTooltipContent);
+      renderSegmentedBar(el.diaBar, el.diaAxis, g.diastolic, 'mmHg', el.bpTooltipContent);
+
+      const sysBand = findBand(state.sys, g.systolic.bands);
+      const diaBand = findBand(state.dia, g.diastolic.bands);
+
+      // Posizionamento marcatori
+      const sysPct = toPercent(state.sys, g.systolic.min, g.systolic.max);
+      const diaPct = toPercent(state.dia, g.diastolic.min, g.diastolic.max);
+
+      el.sysMarker.style.left = `${sysPct}%`;
+      el.sysMarkerLine.style.left = `${sysPct}%`;
+      el.sysMarkerText.textContent = `${state.sys} mmHg`;
+      el.sysBandLabel.textContent = `${sysBand.label} (${sysBand.min}–${sysBand.max})`;
+      el.sysBandLabel.className = `text-xs font-semibold px-2.5 py-0.5 rounded-full ${sysBand.badge}`;
+
+      el.diaMarker.style.left = `${diaPct}%`;
+      el.diaMarkerLine.style.left = `${diaPct}%`;
+      el.diaMarkerText.textContent = `${state.dia} mmHg`;
+      el.diaBandLabel.textContent = `${diaBand.label} (${diaBand.min}–${diaBand.max})`;
+      el.diaBandLabel.className = `text-xs font-semibold px-2.5 py-0.5 rounded-full ${diaBand.badge}`;
+
+      el.bpReadingBig.textContent = `${state.sys}/${state.dia}`;
+
+      // Classificazione complessiva con riconoscimento ipertensione sistolica isolata e ipotensione
+      let badgeLabel = '';
+      let overallBand = sysBand.severity >= diaBand.severity ? sysBand : diaBand;
+      let explanation = '';
+
+      if (state.sys >= 140 && state.dia < 90) {
+        overallBand = sysBand;
+        badgeLabel = 'Ipertensione sistolica isolata';
+        explanation = `La pressione sistolica (${state.sys} mmHg) è ≥ 140 mmHg mentre la diastolica (${state.dia} mmHg) resta sotto 90 mmHg. Questo quadro, frequente soprattutto dopo i 60–65 anni per maggiore rigidità arteriosa, merita una valutazione medica se confermato nel tempo.`;
+      } else if (state.sys < 90 && state.dia < 60) {
+        overallBand = sysBand;
+        badgeLabel = 'Ipotensione';
+        explanation = 'Sia la pressione sistolica sia la diastolica risultano sotto le soglie standard (90/60 mmHg). In assenza di sintomi può essere costituzionale; se compaiono capogiri, debolezza o svenimenti è consigliabile consultare il medico.';
+      } else if (state.sys < 90 || state.dia < 60) {
+        if (overallBand.severity >= 3) {
+          badgeLabel = overallBand.label;
+          explanation = `Valori discordanti: la ${state.sys < 90 ? 'sistolica' : 'diastolica'} è bassa, mentre l'altro parametro rientra nella fascia "${overallBand.label.toLowerCase()}". Ripeti la misurazione a riposo e confrontati con il medico.`;
+        } else {
+          overallBand = state.sys < 90 ? sysBand : diaBand;
+          badgeLabel = 'Ipotensione lieve';
+          explanation = `La pressione ${state.sys < 90 ? 'sistolica' : 'diastolica'} è inferiore alla soglia standard, mentre l'altro valore è nella norma. Valuta il dato in base ai tuoi valori abituali e al tuo benessere.`;
+        }
+      } else if (sysBand.id === diaBand.id) {
+        overallBand = sysBand;
+        badgeLabel = overallBand.label;
+        explanation = `Entrambi i valori (${state.sys}/${state.dia} mmHg) rientrano nella fascia "${overallBand.label}" secondo le ${g.name.toLowerCase()}.`;
+      } else {
+        overallBand = sysBand.severity > diaBand.severity ? sysBand : diaBand;
+        badgeLabel = overallBand.label;
+        if (state.guideline === 'esc2024' && sysBand.id === 'non_elev' && diaBand.id === 'elev' && state.dia <= 79) {
+          explanation = `La sistolica (${state.sys} mmHg) è "Non elevata", mentre la diastolica (${state.dia} mmHg) entra nella fascia "Elevata" (70–89 mmHg) delle linee guida ESC 2024. Un singolo valore diastolico tra 70 e 79 mmHg con sistolica bassa non è di per sé un segnale di allarme.`;
+        } else {
+          explanation = `I due valori ricadono in fasce diverse: sistolica "${sysBand.label}" e diastolica "${diaBand.label}". Clinicamente la classificazione complessiva segue la categoria più rilevante ("${overallBand.label}").`;
+        }
+      }
+
+      el.bpBadge.textContent = badgeLabel;
+      el.bpBadge.className = `inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold transition-colors ${overallBand.badge}`;
+      el.bpSummaryCard.className = `sm:col-span-2 rounded-xl border p-4 transition-colors ${overallBand.card}`;
+      el.bpExplanation.textContent = explanation;
+
+      // Pressione differenziale (sistolica - diastolica)
+      const pp = state.sys - state.dia;
+      el.pulsePressureVal.textContent = pp;
+      if (pp <= 0) {
+        el.pulsePressureNote.textContent = 'Controlla i valori inseriti: la pressione sistolica deve essere superiore alla diastolica.';
+      } else if (pp < 25) {
+        el.pulsePressureNote.textContent = 'Differenziale ristretta (< 25 mmHg): verifica che la misurazione sia stata eseguita correttamente a riposo.';
+      } else if (pp <= 50) {
+        el.pulsePressureNote.textContent = 'Intervallo tipico a riposo (~30–50 mmHg), indice di buon equilibrio vascolare.';
+      } else if (pp <= 60) {
+        el.pulsePressureNote.textContent = 'Differenziale lievemente ampia (51–60 mmHg), spesso osservata con l\'avanzare dell\'età.';
+      } else {
+        el.pulsePressureNote.textContent = 'Differenziale ampia (> 60 mmHg): può riflettere una maggiore rigidità arteriosa, soprattutto negli adulti più maturi.';
+      }
+    }
+
+    // =========================================================================
+    // LOGICA VALUTAZIONE FREQUENZA CARDIACA
+    // =========================================================================
+    function updateHeartRateView() {
+      const hrData = CLINICAL_DATA.hr;
+      renderSegmentedBar(el.hrBar, el.hrAxis, hrData, 'BPM', el.hrTooltipContent);
+
+      const band = findBand(state.hr, hrData.bands);
+      const hrPct = toPercent(state.hr, hrData.min, hrData.max);
+
+      el.hrMarker.style.left = `${hrPct}%`;
+      el.hrMarkerLine.style.left = `${hrPct}%`;
+      el.hrMarkerText.textContent = `${state.hr} BPM`;
+
+      // Media fisiologica per sesso
+      const avgInfo = hrData.avgBySex[state.sex];
+      const avgPct = toPercent(avgInfo.value, hrData.min, hrData.max);
+      el.hrAvgMarker.style.left = `${avgPct}%`;
+      el.hrAvgPill.textContent = `Media tipica: ~${avgInfo.value} BPM`;
+      el.hrAvgLabel.textContent = avgInfo.label;
+      el.hrAvgInline.textContent = avgInfo.label;
+
+      el.hrReadingBig.textContent = state.hr;
+      el.hrBadge.textContent = band.label;
+      el.hrBadge.className = `inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold transition-colors ${band.badge}`;
+      el.hrSummaryCard.className = `rounded-xl border p-4 my-5 transition-colors ${band.card}`;
+      el.hrExplanation.textContent = band.desc;
+    }
+
+    // =========================================================================
+    // BOX CONTESTO DINAMICO PER ETÀ, SESSO E VALORI
+    // =========================================================================
+    function updateContextBox() {
+      const age = state.age;
+      const sex = state.sex;
+
+      el.contextProfilePill.textContent = `${age} anni · ${sexDisplayName(sex)}`;
+
+      // Card 1: Contesto legato all'età e ai valori
+      let ageTitle = '';
+      let ageText = '';
+
+      if (age <= 39) {
+        ageTitle = 'Fascia 18–39 anni';
+        ageText = 'Nei giovani adulti le arterie sono generalmente più elastiche e valori nella fascia ottimale sono molto comuni. Se pratichi sport di resistenza, una frequenza a riposo sotto i 60 BPM può essere un normale segno di buon allenamento cardiovascolare.';
+      } else if (age <= 64) {
+        ageTitle = 'Fascia 40–64 anni';
+        ageText = 'In età adulta intermedia è utile controllare periodicamente la pressione per cogliere eventuali rialzi graduali. Tenere un diario pressorio di 5–7 giorni offre un quadro molto più affidabile di una singola misurazione.';
+      } else if (age <= 79) {
+        ageTitle = 'Fascia 65–79 anni';
+        ageText = 'Dopo i 60–65 anni la naturale rigidità arteriosa rende più frequenti l\'ipertensione sistolica isolata e una pressione differenziale più ampia (> 60 mmHg). Gli obiettivi pressori vengono sempre personalizzati dal medico in base alla tollerabilità.';
+      } else {
+        ageTitle = 'Fascia 80+ anni';
+        ageText = 'Oltre gli 80 anni è importante bilanciare il controllo pressorio evitando cali eccessivi (specialmente passando alla posizione eretta) che possono favorire capogiri o cadute. Confrontati sempre con il medico per i tuoi obiettivi personali.';
+      }
+
+      // Card 2: Contesto legato al sesso/genere e alla frequenza cardiaca
+      let sexTitle = '';
+      let sexText = '';
+
+      if (sex === 'donna') {
+        sexTitle = 'Considerazioni per le donne';
+        if (age >= 45 && age <= 55) {
+          sexText = 'Le donne presentano in media una frequenza cardiaca a riposo leggermente più alta (~74 BPM). Tra i 45 e i 55 anni la transizione menopausale può accompagnarsi a variazioni pressorie graduali: un monitoraggio periodico è una buona abitudine.';
+        } else if (age > 55) {
+          sexText = 'Dopo la menopausa, la riduzione degli estrogeni può favorire un aumento graduale della rigidità arteriosa e della pressione sistolica. Le soglie di riferimento restano le stesse, ma i controlli regolari diventano ancora più utili.';
+        } else {
+          sexText = 'In età fertile molte donne sane presentano naturalmente valori pressori nella parte bassa della fascia ottimale e una frequenza cardiaca a riposo mediamente di qualche battito più alta rispetto agli uomini (~74 BPM).';
+        }
+      } else if (sex === 'uomo') {
+        sexTitle = 'Considerazioni per gli uomini';
+        sexText = 'Negli uomini la frequenza cardiaca media a riposo tende a essere lievemente più bassa (~70 BPM) rispetto alle donne. A partire dai 40 anni è consigliabile un controllo periodico della pressione, poiché i rialzi pressori tendono a manifestarsi un po\' più precocemente.';
+      } else {
+        sexTitle = 'Variabilità individuale';
+        sexText = 'Al di là delle medie di popolazione (circa 70–72 BPM a riposo), il riferimento più utile resta il proprio andamento abituale nel tempo: confronta le misurazioni sempre nelle stesse condizioni di riposo.';
+      }
+
+      el.contextCards.innerHTML = `
+        <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-4">
+          <h3 class="text-xs font-semibold text-teal-700 mb-1.5">${ageTitle}</h3>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${ageText}</p>
+        </div>
+        <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-4">
+          <h3 class="text-xs font-semibold text-teal-700 mb-1.5">${sexTitle}</h3>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${sexText}</p>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // AGGIORNAMENTO STILI PULSANTI E VISTA ATTIVA
+    // =========================================================================
+    function updateControlsUI() {
+      el.ageSlider.value = state.age;
+      if (document.activeElement !== el.ageInput) el.ageInput.value = state.age;
+
+      el.sysSlider.value = state.sys;
+      if (document.activeElement !== el.sysInput) el.sysInput.value = state.sys;
+
+      el.diaSlider.value = state.dia;
+      if (document.activeElement !== el.diaInput) el.diaInput.value = state.dia;
+
+      el.hrSlider.value = state.hr;
+      if (document.activeElement !== el.hrInput) el.hrInput.value = state.hr;
+
+      // Pulsanti sesso
+      el.sexBtns.forEach((btn) => {
+        const active = btn.dataset.sex === state.sex;
+        btn.className = active
+          ? 'sex-btn px-1.5 py-2 rounded-lg text-xs font-semibold transition text-center bg-white text-teal-700 shadow-sm leading-tight'
+          : 'sex-btn px-1.5 py-2 rounded-lg text-xs font-medium transition text-center text-slate-600 hover:text-slate-900 leading-tight';
+      });
+
+      // Tab vista principale
+      const isBp = state.view === 'bp';
+      el.tabBp.setAttribute('aria-selected', isBp);
+      el.tabHr.setAttribute('aria-selected', !isBp);
+
+      el.tabBp.className = isBp
+        ? 'flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 bg-teal-600 text-white shadow-sm'
+        : 'flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-50 hover:text-slate-900';
+
+      el.tabHr.className = !isBp
+        ? 'flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 bg-teal-600 text-white shadow-sm'
+        : 'flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-50 hover:text-slate-900';
+
+      el.viewBp.classList.toggle('hidden', !isBp);
+      el.viewHr.classList.toggle('hidden', isBp);
+
+      // Pulsanti linee guida
+      el.guidelineBtns.forEach((btn) => {
+        const active = btn.dataset.guideline === state.guideline;
+        btn.className = active
+          ? 'guideline-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white text-teal-700 shadow-sm'
+          : 'guideline-btn px-3 py-1.5 rounded-lg text-xs font-medium transition text-slate-600 hover:text-slate-900';
+      });
+    }
+
+    function renderAll() {
+      updateControlsUI();
+      updateBloodPressureView();
+      updateHeartRateView();
+      updateContextBox();
+    }
+
+    // =========================================================================
+    // HELPER COLLEGAMENTO SLIDER + CAMPO NUMERICO
+    // =========================================================================
+    function bindRangeAndNumber(slider, input, stateKey, min, max) {
+      slider.addEventListener('input', (e) => {
+        state[stateKey] = parseInt(e.target.value, 10);
+        renderAll();
+      });
+
+      input.addEventListener('input', (e) => {
+        const val = parseInt(e.target.value, 10);
+        if (!isNaN(val)) {
+          state[stateKey] = clamp(val, min, max);
+          slider.value = state[stateKey];
+          updateBloodPressureView();
+          updateHeartRateView();
+          updateContextBox();
+        }
+      });
+
+      input.addEventListener('blur', () => {
+        input.value = state[stateKey];
+      });
+    }
+
+    // =========================================================================
+    // EVENT LISTENERS
+    // =========================================================================
+    bindRangeAndNumber(el.ageSlider, el.ageInput, 'age', 18, 95);
+    bindRangeAndNumber(el.sysSlider, el.sysInput, 'sys', 70, 200);
+    bindRangeAndNumber(el.diaSlider, el.diaInput, 'dia', 40, 130);
+    bindRangeAndNumber(el.hrSlider, el.hrInput, 'hr', 35, 140);
+
+    el.sexBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.sex = btn.dataset.sex;
+        renderAll();
+      });
+    });
+
+    el.tabBp.addEventListener('click', () => {
+      state.view = 'bp';
+      updateControlsUI();
+    });
+
+    el.tabHr.addEventListener('click', () => {
+      state.view = 'hr';
+      updateControlsUI();
+    });
+
+    el.guidelineBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.guideline = btn.dataset.guideline;
+        el.bpTooltipContent.textContent = 'Passa il cursore o tocca una fascia colorata per visualizzare le soglie esatte e il significato clinico.';
+        renderAll();
+      });
+    });
+
+    // Inizializzazione al caricamento
+    window.addEventListener('DOMContentLoaded', renderAll);
+  </script>
+</body>
+</html>
